@@ -1,0 +1,60 @@
+# ============================================================================
+# Subset 1 CONTINUATION: resume the epoch-1 LoRA adapter and train 2 more
+# epochs (3 total). Writes to a NEW output dir so the epoch-1 results/checkpoints
+# in output/subset1_toucan/ stay untouched.
+# ============================================================================
+
+### model
+model_name_or_path: Qwen/Qwen3.5-4B
+# Load the epoch-1 adapter and KEEP training it (create_new_adapter defaults false).
+adapter_name_or_path: /home/ssampat/adp_ft/output/subset1_toucan
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### dataset
+dataset: adp_toucan_enterprise
+dataset_dir: /home/ssampat/adp_ft/data
+template: qwen3_5_nothink
+cutoff_len: 24576
+max_samples: 1000000
+overwrite_cache: true
+preprocessing_num_workers: 16
+packing: true
+neat_packing: false
+dataloader_num_workers: 4
+
+### output
+output_dir: /home/ssampat/adp_ft/output/subset1_toucan_ep3
+logging_steps: 10
+save_steps: 200
+save_total_limit: 3
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-4
+num_train_epochs: 2.0          # 2 MORE epochs (epoch 1 already done)
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+bf16: true
+flash_attn: sdpa
+gradient_checkpointing: true
+ddp_timeout: 180000000
+
+### eval
+val_size: 0.01
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 200
